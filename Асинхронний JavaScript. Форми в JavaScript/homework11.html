@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="" id = "form">
+        <label for="headline">Headline</label><br/>
+        <input type="text", id="headline" name="headline"><br/>
+        <textarea id="descriptionField" placeholder="Description here"></textarea><br/>
+        <div id="optionsList">
+            <label><input type="checkbox" name="option"/>News</label><br />
+            <label><input type="checkbox" name="option"/>Scientific</label><br />
+            <label><input type="checkbox" name="option"/>Recreational</label><br />
+        </div><br/>
+        <input type="radio", name="type" value="non-urgent" checked>non-urgent<br/>
+        <input type="radio", name="type" value="urgent">urgent<br/><br/>
+        <input
+        type="file"
+        id="imageInput"
+        accept=".jpg,.png"
+        /><br/><br/>
+        <label><input type="checkbox" id="termCheckbox"/>Agreed to the terms</label><br/>
+        <button type="submit" id="submitButton" disabled>Submit</button><br/>
+        <button type="submit" id="clearButton">Clear</button><br/>
+    </form>
+
+    <script>
+        const form = document.getElementById("form");
+        const button = document.getElementById("submitButton");
+        const clearButton = document.getElementById("clearButton");
+        const headlineText = document.getElementById("headline");
+        const descriptionText = document.getElementById("descriptionField");
+        const checkbox = document.getElementById("termCheckbox");
+        const options = document.querySelectorAll('input[name="option"]');
+        const files = document.getElementById("imageInput");
+        
+        headlineText.addEventListener("change",() => {
+            if (headlineText.value.length != 0 && checkbox.checked) {
+                button.disabled = false;
+            }
+            else {
+                button.disabled = true;
+            }
+        });
+        checkbox.addEventListener("change", () =>
+        {
+            if(headlineText.value.length != 0 && checkbox.checked){
+                button.disabled = false; 
+            }
+            else{
+                button.disabled = true;
+            }
+        });
+        
+        async function readFile(file)
+        {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => reject(error);
+            });
+        }
+        
+        form.addEventListener("submit", async (e) =>{
+            e.preventDefault();
+            const selectedRadio = document.querySelector(
+              'input[name="type"]:checked',
+            );
+            const formdata = new FormData();
+            if (files.files.length != 0) {
+                formdata.append("file",JSON.stringify({data: await readFile(files.files[0])}));
+            }
+            formdata.append("headline",headlineText.value);
+            formdata.append("descriptionField",descriptionText.value);
+            formdata.append("option",JSON.stringify({"first": options[0].checked,"second": options[1].checked,"third": options[2].checked}));
+            if (selectedRadio.value == "urgent") {
+                formdata.append("urgent",true);
+            }
+    
+            
+            for (const [key,value] of formdata) {
+                console.log(`${key}: ${value}`);
+            }
+        });
+
+        clearButton.addEventListener('click', () =>
+        {
+            headlineText.value = "";
+            descriptionText.value = "";
+            for (const item of options) {
+                item.checked = false;
+            }
+            files.value = "";
+        })
+        
+    </script>
+</body>
+</html>
