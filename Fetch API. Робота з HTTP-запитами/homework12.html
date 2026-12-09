@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input type="text" id="url" ><br/>
+    <button id="searchButton">Search</button><br>
+    <textarea id="infoArea"></textarea>
+    <script type="module">
+        import {fetchByUrl} from "../../JS/homework/homework12.mjs"
+
+        let searchUrl = document.getElementById("url");
+        let searchButton = document.getElementById("searchButton")
+        let infoArea = document.getElementById("infoArea")
+
+        let controller = new AbortController();
+        searchButton.addEventListener("click", () => {
+            searchButton.disabled = true;
+            controller.abort();
+            controller = new AbortController();
+            fetchByUrl(searchUrl.value,controller).then((response) => {
+                infoArea.value = JSON.stringify(response);
+            });
+            setTimeout(() => {searchButton.disabled = false;},100);
+        });
+    </script>
+</body>
+</html>
