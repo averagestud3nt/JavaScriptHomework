@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        <textarea id="textArea"></textarea>
+        <button id="addTaskButton">Add task</button>
+        <p>Active</p>
+        <ul id="activeTasks"></ul>
+        <p>Completed</p>
+        <ul id="completedTasks"></ul>
+    </div>
+    <script>
+        const activeTasks = document.getElementById("activeTasks");
+        const completedTasks = document.getElementById("completedTasks");
+        const addTaskButton = document.getElementById("addTaskButton")
+        const textArea = document.getElementById("textArea");
+
+
+        const tasks = JSON.parse(localStorage.getItem("Tasks")) || {active:[], comepleted:[]};
+
+        const renderActive = () => {
+            activeTasks.innerHTML = tasks.active.map((value) => `
+        <li><button id="deleteButton" task-id=${value.id}>delete</button><button id="markButton" task-id=${value.id}>mark as completed</button> ${value.text}</li>
+        `).join("")
+        };
+
+        const renderCompleted = () => {
+            completedTasks.innerHTML = tasks.comepleted.map((value) => `
+        <li><button id="deleteButton" task-id=${value.id}>delete</button>${value.text}</li>
+        `).join("")
+        }
+
+        renderActive();
+        renderCompleted();
+
+        completedTasks
+        
+        console.log(tasks);
+        
+        document.addEventListener("click", (e) => {
+            if (e.target.id != "deleteButton")
+            {
+                return;
+            }
+            console.log(e.target.id);
+            
+            tasks.active = tasks.active.filter((value) => value.id != e.target.getAttribute("task-id"));
+            tasks.comepleted = tasks.comepleted.filter((value) => value.id != e.target.getAttribute("task-id"));
+            localStorage.setItem("Tasks",JSON.stringify(tasks));
+            renderActive();
+            renderCompleted();
+        });
+
+        document.addEventListener("click", (e) => {
+            if (e.target.id != "markButton")
+            {
+                return;
+            }
+            console.log("Hello");
+            tasks.comepleted.push(tasks.active.filter((value) => value.id == e.target.getAttribute("task-id"))[0]);
+            
+            tasks.active = tasks.active.filter((value) => value.id != e.target.getAttribute("task-id"));
+            localStorage.setItem("Tasks",JSON.stringify(tasks));
+            renderActive();
+            renderCompleted();
+        });
+                
+        addTaskButton.addEventListener("click", () => {
+            tasks.active.push({text: textArea.value, id: Math.random().toString(16)})
+            console.log(tasks);
+            localStorage.setItem("Tasks",JSON.stringify(tasks));
+            renderActive();
+
+        });
+
+
+    </script>
+</body>
+</html>
